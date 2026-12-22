@@ -8,6 +8,7 @@ license = { text = "MIT" }
 dependencies = [
   "numpy>=2.0",
   "torch>=2.5",
+  "zstandard>=0.26.0",
 ]
 
 [project.scripts]
