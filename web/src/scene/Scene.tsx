@@ -13,6 +13,7 @@ interface Props {
   highlights: Highlights;
   flipped: boolean;
   onSquare: (sq: Square) => void;
+  onHover?: (sq: Square) => void;
   onPieceDown: (piece: PieceState) => boolean; // true when the piece can be dragged
   onDrop: (from: Square, to: Square) => void;
   children?: React.ReactNode;
@@ -24,7 +25,7 @@ interface Drag {
   position: THREE.Vector3;
 }
 
-export function Scene({ pieces, highlights, flipped, onSquare, onPieceDown, onDrop, children }: Props) {
+export function Scene({ pieces, highlights, flipped, onSquare, onHover, onPieceDown, onDrop, children }: Props) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const controls = useRef<{ enabled: boolean } | null>(null);
   const moved = useRef(false);
@@ -70,7 +71,7 @@ export function Scene({ pieces, highlights, flipped, onSquare, onPieceDown, onDr
         <Lightformer form="rect" intensity={1.5} position={[6, 2, -3]} scale={[6, 4, 1]} rotation-y={-Math.PI / 2} color="#b79cff" />
       </Environment>
 
-      <Board highlights={highlights} onSquareDown={squareDown} flipped={flipped} />
+      <Board highlights={highlights} onSquareDown={squareDown} onSquareHover={onHover} flipped={flipped} />
       {pieces.map((p) => (
         <Piece key={p.id} piece={p} dragPosition={drag?.id === p.id ? drag.position : null} onPointerDown={pieceDown} />
       ))}
