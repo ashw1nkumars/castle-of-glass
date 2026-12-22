@@ -1,2 +1,16 @@
 .workspaces/
 .DS_Store
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+data/
+runs/
+node_modules/
+web/dist/
+web/public/model.onnx
+*.pt
+*.onnx
+.playwright/
+web/shots/
