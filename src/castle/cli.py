@@ -18,6 +18,31 @@ def build_parser() -> argparse.ArgumentParser:
     prep.add_argument("--shard-size", type=int, default=1_000_000)
     prep.add_argument("--eval-source", default=None, help="URL or path of the eval .jsonl.zst")
     prep.add_argument("--puzzle-source", default=None, help="URL or path of the puzzle .csv.zst")
+
+    train = sub.add_parser("train", help="train within a wall-clock budget (resumes if possible)")
+    train.add_argument("--data", type=Path, required=True)
+    train.add_argument("--run", type=Path, required=True)
+    train.add_argument("--budget-minutes", type=float, default=600.0)
+    train.add_argument("--batch-size", type=int, default=1024)
+    train.add_argument("--lr", type=float, default=1e-3)
+    train.add_argument("--device", default="auto")
+    train.add_argument("--seed", type=int, default=0)
+
+    bench = sub.add_parser(
+        "bench", help="measure training throughput (prints positions per second)"
+    )
+    bench.add_argument("--seconds", type=float, default=60.0)
+    bench.add_argument("--batch-size", type=int, default=1024)
+    bench.add_argument("--device", default="auto")
+
+    ev = sub.add_parser("eval", help="puzzle benchmark and validation metrics")
+    ev.add_argument("--data", type=Path, required=True)
+    ev.add_argument("--run", type=Path, required=True)
+    ev.add_argument("--device", default="auto")
+
+    play = sub.add_parser("play", help="play the model in the terminal")
+    play.add_argument("--run", type=Path, required=True)
+    play.add_argument("--black", action="store_true", help="play black")
     return parser
 
 
@@ -46,10 +71,44 @@ def _prep(args: argparse.Namespace) -> int:
     return 0
 
 
+def _train(args: argparse.Namespace) -> int:
+    from castle.model import ModelConfig
+    from castle.train import TrainConfig, train
+
+    cfg = TrainConfig(
+        data=args.data,
+        run=args.run,
+        budget_seconds=args.budget_minutes * 60,
+        batch_size=args.batch_size,
+        lr=args.lr,
+        device=args.device,
+        seed=args.seed,
+    )
+    train(cfg, ModelConfig())
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "prep":
         return _prep(args)
+    if args.command == "train":
+        return _train(args)
+    if args.command == "bench":
+        from castle.train import measure_throughput
+
+        print(int(measure_throughput(args.seconds, args.batch_size, args.device)))
+        return 0
+    if args.command == "eval":
+        from castle.evaluate import evaluate_run
+
+        evaluate_run(args.run, args.data, args.device)
+        return 0
+    if args.command == "play":
+        from castle.play import play
+
+        play(args.run, human_white=not args.black)
+        return 0
     parser.print_help()
     return 0
