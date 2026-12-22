@@ -66,12 +66,18 @@ def test_en_passant_capture_and_undo():
     assert b.fen() == before
 
 
-def test_double_push_sets_ep_square():
+def test_ep_square_is_printed_only_when_a_capture_is_legal():
     b = Board()
     b.push_uci("e2e4")
-    assert b.fen().split()[3] == "e3"
-    b.push_uci("g8f6")
     assert b.fen().split()[3] == "-"
+    b = Board("4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1")
+    b.push_uci("d7d5")
+    assert b.fen().split()[3] == "d6"
+    b.push_uci("e5e6")
+    assert b.fen().split()[3] == "-"
+    # the capture would expose the king, so no square is printed
+    pinned = Board("8/8/8/KPp4r/8/8/8/4k3 w - c6 0 1")
+    assert pinned.fen().split()[3] == "-"
 
 
 def test_castling_moves_rook_and_clears_rights():
