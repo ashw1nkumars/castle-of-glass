@@ -144,3 +144,22 @@ def test_bad_fen_rejected():
     for bad in ("", "8/8/8 w - -", "k7/8/8/8/8/8/8/8 w - - 0 1"):
         with pytest.raises(ValueError):
             Board(bad)
+
+
+def test_random_playouts_unwind_exactly():
+    import random
+
+    rng = random.Random(7)
+    for _ in range(20):
+        b = Board()
+        seen = [b.fen()]
+        for _ in range(80):
+            moves = b.legal_moves()
+            if not moves:
+                break
+            b.push(rng.choice(moves))
+            seen.append(b.fen())
+        while len(seen) > 1:
+            seen.pop()
+            b.pop()
+            assert b.fen() == seen[-1]
