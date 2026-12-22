@@ -94,7 +94,7 @@ def test_castling_blocked_by_attack_and_check():
 def test_rook_capture_removes_castling_right():
     b = Board("r3k2r/8/8/8/8/8/6B1/R3K2R w KQkq - 0 1")
     b.push_uci("g2a8")
-    assert b.fen().split()[2] == "Kk"
+    assert b.fen().split()[2] == "KQk"
 
 
 def test_king_takes_rook_notation_maps_to_castling():
