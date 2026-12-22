@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full pipeline: prep, train, eval. Safe to resume: rerun the same command.
+# Full pipeline: prep, train, eval, export. Safe to resume: rerun the same command.
 #   BUDGET_HOURS=10 NAME=full scripts/run_full.sh
 # Env: BUDGET_HOURS (training wall clock, default 10), NAME (default full),
 #      PROBE_SECONDS (throughput probe, default 60), MAX_POSITIONS (default 50000000),
@@ -41,4 +41,5 @@ fi
 uv run castle train --data "$DATA" --run "$RUN" \
   --budget-minutes "$(uv run python -c "print($TRAIN_SECONDS/60)")"
 uv run castle eval --data "$DATA" --run "$RUN"
-echo "results: $RUN/results.json  log: $RUN/train.log"
+uv run castle export --run "$RUN" --out "$RUN/model.onnx"
+echo "results: $RUN/results.json  log: $RUN/train.log  model: $RUN/model.onnx"
