@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { attentionFromSquare, MEAN_HEADS, normalise } from "./attention";
 import { rankMoves } from "./chess/policy";
 import { loadEngine, type Engine } from "./engine";
-import { capturedPieces, gameStatus, replay, type MoveInput, type PieceState } from "./game";
+import { capturedPieces, gameStatus, parseMoves, replay, type MoveInput, type PieceState } from "./game";
 import { modelAvailable } from "./model";
 import type { Highlights } from "./scene/Board";
 import { Banner, Chip, GamePanel, ModelError, NoModelCard, Sheet, ThinkPanel, WinTube, type OverlayKey } from "./Panels";
@@ -16,7 +16,7 @@ import { usePrediction } from "./usePrediction";
 type ModelState = "checking" | "missing" | "loading" | "ready" | "error";
 
 export function App() {
-  const [moves, setMoves] = useState<MoveInput[]>([]);
+  const [moves, setMoves] = useState<MoveInput[]>(() => parseMoves(new URLSearchParams(window.location.search).get("moves")));
   const [humanColor, setHumanColor] = useState<"w" | "b">("w");
   const [selected, setSelected] = useState<Square | null>(null);
   const [modelState, setModelState] = useState<ModelState>("checking");
@@ -67,7 +67,7 @@ export function App() {
 
   const fen = game.chess.fen();
   const prediction = usePrediction(engine, fen);
-  const ranked = useMemo(() => (prediction ? rankMoves(game.chess, prediction.policy) : []), [prediction, game.chess]);
+  const ranked = useMemo(() => (prediction && !status.over ? rankMoves(game.chess, prediction.policy) : []), [prediction, game.chess, status.over]);
 
   // The model answers as soon as its prediction for the position is ready.
   useEffect(() => {
@@ -78,7 +78,17 @@ export function App() {
     return () => clearTimeout(timer);
   }, [thinking, ranked, play]);
 
-  const whiteWin = prediction ? (turn === "w" ? prediction.value : 1 - prediction.value) : null;
+  const whiteWin = status.over
+    ? game.chess.isCheckmate()
+      ? turn === "w"
+        ? 0
+        : 1
+      : 0.5
+    : prediction
+      ? turn === "w"
+        ? prediction.value
+        : 1 - prediction.value
+      : null;
   const heat = useMemo(() => {
     if (!prediction || !overlays.attention || !hover) return null;
     const layer = Math.min(attn.layer, prediction.layers - 1);
@@ -182,6 +192,7 @@ export function App() {
         setExplain("attention");
       }}
       ranked={ranked}
+      over={status.over}
     />
   );
   const gameProps = {

@@ -44,7 +44,7 @@ function FitCamera({ flipped, mobile }: { flipped: boolean; mobile: boolean }) {
     const usable = Math.max(120, size.width - reserve);
     const unitsPerDist = 2 * Math.tan((FOV * Math.PI) / 360) * aspect; // visible width per unit distance
     const need = ((mobile ? 10.2 : 11.5) * size.width) / usable / unitsPerDist;
-    const distance = Math.min(mobile ? 26 : 24, Math.max(mobile ? 14 : 17, need));
+    const distance = Math.min(mobile ? 28 : 36, Math.max(mobile ? 14 : 17, need));
     const sign = flipped ? -1 : 1;
     const ELEVATION = mobile ? ELEVATION_MOBILE : ELEVATION_DESKTOP;
     camera.position.set(0, Math.sin(ELEVATION) * distance, sign * Math.cos(ELEVATION) * distance);
@@ -208,7 +208,7 @@ export function Scene({ pieces, highlights, flipped, mobile, onBounds, labelTarg
         ref={controls as never}
         enablePan={false}
         minDistance={9}
-        maxDistance={26}
+        maxDistance={40}
         maxPolarAngle={Math.PI / 2.2}
         target={[0, mobile ? 0 : -0.35, 0]}
       />

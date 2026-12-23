@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { capturedPieces, gameStatus, replay, type MoveInput } from "./game";
+import { capturedPieces, gameStatus, parseMoves, replay, type MoveInput } from "./game";
 
 const at = (r: ReturnType<typeof replay>, sq: string) => r.pieces.find((p) => p.square === sq);
 
@@ -80,5 +80,18 @@ describe("capturedPieces", () => {
   });
   it("is empty without captures", () => {
     expect(capturedPieces(replay([{ from: "e2", to: "e4" }]).history)).toEqual({ byWhite: [], byBlack: [] });
+  });
+});
+
+describe("parseMoves", () => {
+  it("reads a comma separated game", () => {
+    expect(parseMoves("f2f3,e7e5,g2g4,d8h4").length).toBe(4);
+  });
+  it("stops at the first illegal move", () => {
+    expect(parseMoves("e2e4,e2e4,d7d5")).toEqual([{ from: "e2", to: "e4", promotion: undefined }]);
+  });
+  it("ignores junk and empty input", () => {
+    expect(parseMoves(null)).toEqual([]);
+    expect(parseMoves("nonsense")).toEqual([]);
   });
 });

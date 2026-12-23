@@ -30,6 +30,7 @@ export interface ThinkProps {
   onLayer: (n: number) => void;
   onHead: (n: number) => void;
   ranked: RankedMove[];
+  over: boolean;
 }
 
 export function ThinkPanel(p: ThinkProps) {
@@ -58,7 +59,7 @@ export function ThinkPanel(p: ThinkProps) {
                 <span className="pct">{(m.prob * 100).toFixed(m.prob < 0.1 ? 1 : 0)}%</span>
               </li>
             ))}
-            {p.ranked.length === 0 && <li className="waiting">waiting for the model</li>}
+            {p.ranked.length === 0 && <li className="waiting">{p.over ? "game over" : "waiting for the model"}</li>}
           </ul>
         )}
       </div>

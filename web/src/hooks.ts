@@ -12,4 +12,5 @@ export function useMediaQuery(query: string): boolean {
   return matches;
 }
 
-export const MOBILE_QUERY = "(max-width: 819.98px)";
+/** Phones, and tablets held upright, get the bottom sheet. */
+export const MOBILE_QUERY = "(max-width: 819.98px), (max-width: 1100px) and (orientation: portrait)";

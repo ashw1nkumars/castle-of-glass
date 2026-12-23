@@ -92,3 +92,22 @@ export function capturedPieces(history: Move[]): Captured {
   const order = (a: PieceType, b: PieceType) => VALUE[b] - VALUE[a];
   return { byWhite: byWhite.sort(order), byBlack: byBlack.sort(order) };
 }
+
+/** Parse "e2e4,e7e5,e1g1" into legal moves; stops at the first move that is not legal. */
+export function parseMoves(text: string | null): MoveInput[] {
+  if (!text) return [];
+  const chess = new Chess();
+  const out: MoveInput[] = [];
+  for (const part of text.split(",")) {
+    const m = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/.exec(part.trim());
+    if (!m) break;
+    const input: MoveInput = { from: m[1] as Square, to: m[2] as Square, promotion: m[3] };
+    try {
+      chess.move(input);
+    } catch {
+      break;
+    }
+    out.push(input);
+  }
+  return out;
+}
