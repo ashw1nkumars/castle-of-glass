@@ -10,6 +10,8 @@ Everything here is written from scratch: the chess rules engine, the data pipeli
 
 ![attention glow, move list and captured pieces mid-game](docs/img/play-desktop.png)
 
+The screenshots use a placeholder model with random weights, so the arrows and percentages in them carry no meaning. Results from a trained model are pending.
+
 ## How it works
 
 ```
