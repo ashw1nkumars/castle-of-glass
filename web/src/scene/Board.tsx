@@ -31,10 +31,11 @@ export interface Highlights {
 interface Props {
   highlights: Highlights;
   onSquareDown: (sq: Square, e: ThreeEvent<PointerEvent>) => void;
+  onSquareHover?: (sq: Square) => void;
   flipped: boolean;
 }
 
-export function Board({ highlights, onSquareDown, flipped }: Props) {
+export function Board({ highlights, onSquareDown, onSquareHover, flipped }: Props) {
   const labels = useMemo(() => {
     const items: { text: string; pos: [number, number, number]; flat: [number, number, number] }[] = [];
     for (let i = 0; i < 8; i++) {
@@ -58,7 +59,7 @@ export function Board({ highlights, onSquareDown, flipped }: Props) {
         const [x, z] = squareXZ(sq);
         const light = (FILES.indexOf(sq[0]) + Number(sq[1])) % 2 === 1;
         return (
-          <mesh key={sq} position={[x, -0.03, z]} receiveShadow onPointerDown={(e) => onSquareDown(sq, e)}>
+          <mesh key={sq} position={[x, -0.03, z]} receiveShadow onPointerDown={(e) => onSquareDown(sq, e)} onPointerOver={() => onSquareHover?.(sq)}>
             <boxGeometry args={[0.98, 0.12, 0.98]} />
             <meshPhysicalMaterial color={light ? LIGHT : DARK} roughness={0.25} metalness={0.1} clearcoat={0.8} clearcoatRoughness={0.2} />
           </mesh>
