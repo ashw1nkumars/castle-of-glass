@@ -1,0 +1,10 @@
+:root {
+  color-scheme: dark;
+  background: #0b0d12;
+  color: #d8dde8;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+body { margin: 0; }
+.shell { display: grid; place-content: center; min-height: 100vh; text-align: center; gap: 12px; }
+h1 { font-weight: 300; letter-spacing: 0.2em; text-transform: lowercase; margin: 0; }
+.note { color: #8a93a6; margin: 0; }
