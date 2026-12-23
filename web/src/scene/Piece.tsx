@@ -2,13 +2,35 @@ import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { Color, PieceState } from "../game";
+import { token } from "../tokens";
 import { squareXZ } from "./coords";
 import { usePieceGeometry } from "./pieceGeometry";
 
-const MATERIALS: Record<Color, THREE.MeshPhysicalMaterialParameters> = {
-  w: { color: "#dff0ff", transmission: 0.55, roughness: 0.12, thickness: 0.7, ior: 1.45, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4 },
-  b: { color: "#141a33", transmission: 0.25, roughness: 0.18, thickness: 0.8, ior: 1.5, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.8 },
-};
+function materialParams(color: Color): THREE.MeshPhysicalMaterialParameters {
+  const ice = new THREE.Color(token("--accent"));
+  return color === "w"
+    ? {
+        color: token("--piece-white"),
+        transmission: 0.45,
+        roughness: 0.12,
+        thickness: 0.7,
+        ior: 1.45,
+        clearcoat: 1,
+        clearcoatRoughness: 0.05,
+        envMapIntensity: 1.1,
+      }
+    : {
+        color: token("--piece-black"),
+        roughness: 0.2,
+        ior: 1.5,
+        clearcoat: 1,
+        clearcoatRoughness: 0.1,
+        envMapIntensity: 0.4,
+        sheen: 0.5,
+        sheenColor: ice.multiplyScalar(0.25),
+        sheenRoughness: 0.5,
+      };
+}
 
 interface Props {
   piece: PieceState;
@@ -19,7 +41,7 @@ interface Props {
 export function Piece({ piece, dragPosition, onPointerDown }: Props) {
   const group = useRef<THREE.Group>(null);
   const geoms = usePieceGeometry();
-  const material = useMemo(() => new THREE.MeshPhysicalMaterial(MATERIALS[piece.color]), [piece.color]);
+  const material = useMemo(() => new THREE.MeshPhysicalMaterial(materialParams(piece.color)), [piece.color]);
   const [x, z] = squareXZ(piece.square);
   const [start] = useState<[number, number, number]>([x, 0, z]);
 
