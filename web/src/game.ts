@@ -72,3 +72,23 @@ export function gameStatus(chess: Chess): { over: boolean; text: string } {
   if (chess.isDraw()) return { over: true, text: "Draw" };
   return { over: false, text: chess.inCheck() ? "Check" : "" };
 }
+
+export interface Captured {
+  /** Pieces White has taken (black pieces), most valuable first. */
+  byWhite: PieceType[];
+  /** Pieces Black has taken (white pieces), most valuable first. */
+  byBlack: PieceType[];
+}
+
+const VALUE: Record<PieceType, number> = { q: 5, r: 4, b: 3, n: 2, p: 1, k: 0 };
+
+export function capturedPieces(history: Move[]): Captured {
+  const byWhite: PieceType[] = [];
+  const byBlack: PieceType[] = [];
+  for (const m of history) {
+    if (!m.captured) continue;
+    (m.color === "w" ? byWhite : byBlack).push(m.captured as PieceType);
+  }
+  const order = (a: PieceType, b: PieceType) => VALUE[b] - VALUE[a];
+  return { byWhite: byWhite.sort(order), byBlack: byBlack.sort(order) };
+}

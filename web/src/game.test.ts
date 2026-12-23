@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gameStatus, replay } from "./game";
+import { capturedPieces, gameStatus, replay, type MoveInput } from "./game";
 
 const at = (r: ReturnType<typeof replay>, sq: string) => r.pieces.find((p) => p.square === sq);
 
@@ -60,5 +60,25 @@ describe("gameStatus", () => {
       { from: "g2", to: "g4" }, { from: "d8", to: "h4" },
     ]);
     expect(gameStatus(r.chess)).toEqual({ over: true, text: "Checkmate, black wins" });
+  });
+});
+
+describe("capturedPieces", () => {
+  it("lists captures by side, most valuable first", () => {
+    const moves: MoveInput[] = [
+      { from: "e2", to: "e4" },
+      { from: "d7", to: "d5" },
+      { from: "e4", to: "d5" },
+      { from: "d8", to: "d5" },
+      { from: "b1", to: "c3" },
+      { from: "d5", to: "g2" },
+    ];
+    const { history } = replay(moves);
+    const cap = capturedPieces(history);
+    expect(cap.byWhite).toEqual(["p"]);
+    expect(cap.byBlack).toEqual(["p", "p"]);
+  });
+  it("is empty without captures", () => {
+    expect(capturedPieces(replay([{ from: "e2", to: "e4" }]).history)).toEqual({ byWhite: [], byBlack: [] });
   });
 });
