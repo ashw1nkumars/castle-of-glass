@@ -40,6 +40,10 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--run", type=Path, required=True)
     ev.add_argument("--device", default="auto")
 
+    export = sub.add_parser("export", help="export final.pt to ONNX with attention outputs")
+    export.add_argument("--run", type=Path, required=True)
+    export.add_argument("--out", type=Path, default=Path("web/public/model.onnx"))
+
     play = sub.add_parser("play", help="play the model in the terminal")
     play.add_argument("--run", type=Path, required=True)
     play.add_argument("--black", action="store_true", help="play black")
@@ -104,6 +108,13 @@ def main(argv: list[str] | None = None) -> int:
         from castle.evaluate import evaluate_run
 
         evaluate_run(args.run, args.data, args.device)
+        return 0
+    if args.command == "export":
+        from castle.evaluate import load_model
+        from castle.export import export_onnx
+
+        path = export_onnx(load_model(args.run / "final.pt"), args.out)
+        print(f"wrote {path} ({path.stat().st_size / 1e6:.1f} MB)")
         return 0
     if args.command == "play":
         from castle.play import play

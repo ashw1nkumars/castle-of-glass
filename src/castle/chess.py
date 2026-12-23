@@ -174,9 +174,17 @@ class Board:
         castle = "".join(
             c for c, bit in (("K", 1), ("Q", 2), ("k", 4), ("q", 8)) if self.castling & bit
         )
-        ep = square_name(self.ep) if self.ep >= 0 else "-"
+        ep = square_name(self.ep) if self._ep_capture_possible() else "-"
         side = "w" if self.turn == WHITE else "b"
         return f"{'/'.join(rows)} {side} {castle or '-'} {ep} {self.halfmove} {self.fullmove}"
+
+    def _ep_capture_possible(self) -> bool:
+        """Like Lichess data, print the en passant square only when a legal capture exists."""
+        if self.ep < 0:
+            return False
+        return any(
+            (m >> 6) & 63 == self.ep and self.sq[m & 63] & 7 == PAWN for m in self.legal_moves()
+        )
 
     def copy(self) -> Board:
         return Board(self.fen())
