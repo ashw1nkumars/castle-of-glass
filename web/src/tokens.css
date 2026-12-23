@@ -1,0 +1,94 @@
+/* Design tokens. Every color, space, radius and type size used by the UI lives here. */
+:root {
+  color-scheme: dark;
+
+  /* stage */
+  --stage-center: #0d1117;
+  --stage-edge: #05070a;
+
+  /* text */
+  --text: #eaf2ff;
+  --text-muted: #93a1b5;
+  --text-faint: #5d6a7c;
+
+  /* accent: ice blue, used sparingly */
+  --accent: #8ecbff;
+  --accent-tint: rgba(142, 203, 255, 0.07);
+  --accent-glow: rgba(142, 203, 255, 0.35);
+  --danger: #ff6b7a;
+
+  /* pieces and board (read by the 3D scene) */
+  --piece-white: #f3f6fb;
+  --piece-black: #1a2230;
+  --board-light: #28313f;
+  --board-dark: #121822;
+  --board-base: #0b0f16;
+  --board-label: #5d6a7c;
+  --orb-a: #8ecbff;
+  --orb-b: #b7a9ff;
+  --orb-c: #a4f0e2;
+
+  /* glass */
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-scrim: rgba(5, 7, 10, 0.66);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-solid: #12161c;
+  --glass-blur: blur(22px) saturate(140%) brightness(0.45);
+  --hairline: rgba(255, 255, 255, 0.1);
+  --hairline-strong: rgba(255, 255, 255, 0.18);
+  --press: rgba(255, 255, 255, 0.1);
+
+  /* spacing, 4 px grid */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s11: 44px;
+
+  /* radii */
+  --radius-panel: 18px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+
+  /* type */
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-15: 15px;
+
+  /* motion */
+  --dur-fast: 150ms;
+  --dur-thumb: 200ms;
+  --dur-panel: 300ms;
+  --dur-tube: 300ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* layout */
+  --panel-left: 280px;
+  --panel-right: 260px;
+  --panel-gap: 24px;
+  --target: 36px;
+  --fit-reserve: 320;
+}
+
+@media (max-width: 1100px) {
+  :root {
+    --panel-left: 232px;
+    --panel-right: 208px;
+    --panel-gap: 16px;
+    --fit-reserve: 264;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target: 44px;
+  }
+}

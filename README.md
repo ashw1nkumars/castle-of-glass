@@ -6,6 +6,12 @@ The name: a castle is the rook, and the model is glass because you can see insid
 
 Everything here is written from scratch: the chess rules engine, the data pipeline, the model, the training loop, the evaluation and the web app. Training runs on one Mac.
 
+![castle of glass: the board with candidate arrows, win probability tube and glass panels](docs/img/main-desktop.png)
+
+![attention glow, move list and captured pieces mid-game](docs/img/play-desktop.png)
+
+The screenshots use a placeholder model with random weights, so the arrows and percentages in them carry no meaning. Results from a trained model are pending.
+
 ## How it works
 
 ```
@@ -67,7 +73,7 @@ On the development machine (Apple M4, 10 cores, 24 GB, PyTorch on MPS, other job
 - 3D glass board and pieces: click or drag to move, orbit with the mouse.
 - Arrows for the top candidate moves, thickness by probability.
 - Attention heatmap: hover a square, choose a layer and a head (or the mean of heads), and see which squares that square's token attends to.
-- Win-probability bar, candidate list with probabilities, move list.
+- Glass panels over a dark stage: overlay switches, layer and head picker, a win-probability tube beside the board, move list and captured pieces. Under 820 px wide the panels become a bottom sheet. Add `?moves=e2e4,e7e5` to the address to open a position.
 
 The TypeScript position encoder is tested against golden vectors produced by the Python encoder. Regenerate them with `uv run python scripts/gen_fixtures.py` if the encoding changes. `node web/scripts/shots.mjs` takes Playwright screenshots of a built app.
 

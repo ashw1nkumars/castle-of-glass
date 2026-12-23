@@ -72,3 +72,42 @@ export function gameStatus(chess: Chess): { over: boolean; text: string } {
   if (chess.isDraw()) return { over: true, text: "Draw" };
   return { over: false, text: chess.inCheck() ? "Check" : "" };
 }
+
+export interface Captured {
+  /** Pieces White has taken (black pieces), most valuable first. */
+  byWhite: PieceType[];
+  /** Pieces Black has taken (white pieces), most valuable first. */
+  byBlack: PieceType[];
+}
+
+const VALUE: Record<PieceType, number> = { q: 5, r: 4, b: 3, n: 2, p: 1, k: 0 };
+
+export function capturedPieces(history: Move[]): Captured {
+  const byWhite: PieceType[] = [];
+  const byBlack: PieceType[] = [];
+  for (const m of history) {
+    if (!m.captured) continue;
+    (m.color === "w" ? byWhite : byBlack).push(m.captured as PieceType);
+  }
+  const order = (a: PieceType, b: PieceType) => VALUE[b] - VALUE[a];
+  return { byWhite: byWhite.sort(order), byBlack: byBlack.sort(order) };
+}
+
+/** Parse "e2e4,e7e5,e1g1" into legal moves; stops at the first move that is not legal. */
+export function parseMoves(text: string | null): MoveInput[] {
+  if (!text) return [];
+  const chess = new Chess();
+  const out: MoveInput[] = [];
+  for (const part of text.split(",")) {
+    const m = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/.exec(part.trim());
+    if (!m) break;
+    const input: MoveInput = { from: m[1] as Square, to: m[2] as Square, promotion: m[3] };
+    try {
+      chess.move(input);
+    } catch {
+      break;
+    }
+    out.push(input);
+  }
+  return out;
+}
