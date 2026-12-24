@@ -2,9 +2,9 @@
 
 A small chess transformer that plays with no search, and a 3D browser app where you play it and watch it think: its attention over the squares, its candidate moves as arrows, and its win probability.
 
-<p align="center"><img src="docs/identity/reel.svg" alt="castle of glass identity reel" width="100%"></p>
+<p align="center"><img src="docs/identity/v2/reel.svg" alt="castle of glass identity reel" width="100%"></p>
 
-Identity reel, also as [MP4](docs/identity/reel.mp4).
+Identity reel, also as [MP4](docs/identity/v2/reel.mp4). The first cut is kept in [docs/identity](docs/identity).
 
 The name: a castle is the rook, and the model is glass because you can see inside it.
 
